@@ -26,7 +26,7 @@ flowchart LR
 
     subgraph Persistence["Persistență"]
         ORM["SQLAlchemy ORM"]
-        DB[("SQLite implicit\nPostgreSQL opțional")]
+        DB[("SQLite local")]
         ORM --> DB
     end
 

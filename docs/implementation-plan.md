@@ -10,8 +10,8 @@ Acest document prezinta o abordare etapizata, potrivita pentru inceputul proiect
   Am ales o interfata de tip *Single Page Application (SPA)* pentru ca aplicatia are mai multe formulare si tabele care trebuie sa se actualizeze rapid (cum ar fi filtrarea agendei pe sali sau schimbarea statusului unei lucrari din `In asteptare` in `Aprobat` fara sa dam refresh la toata pagina). Inclinam spre **React.js** deoarece suntem mai familiari cu el.
 - **Backend - Python (FastAPI sau Django):**
   Python este foarte comod pentru lucrul cu date si ne ajuta mult la partea de generare de fisiere PDF (unde exista librarii simple precum `ReportLab` sau `FPDF`). Ca framework web, prima optiune este **FastAPI** pentru ca este rapid de configurat si face automat pagina de Swagger (unde putem testa rutele API inainte sa fie gata frontend-ul). Pastram si **Django** ca varianta de rezerva daca vedem ca ne ajuta mai mult sistemul lui de autentificare predefinit.
-- **Baza de date - PostgreSQL:**
-  Datele din proiectul nostru au legaturi clare intre ele (un eveniment are mai multe lucrari, o lucrare apartine unui speaker si este pusa intr-un slot de agenda). O baza de date relationala precum PostgreSQL ne ajuta sa pastram aceste legaturi corecte.
+- **Baza de date - SQLite:**
+  Datele din proiectul nostru au legaturi clare intre ele (un eveniment are mai multe lucrari, o lucrare apartine unui speaker si este pusa intr-un slot de agenda). O baza de date relationala usoara precum SQLite ne ajuta sa pastram aceste legaturi corecte si se integreaza direct cu SQLAlchemy.
 
 ---
 
@@ -52,7 +52,7 @@ Implementam functionalitatile in pasi mici. MVP-ul se considera gata cand utiliz
 Chiar daca ne vom ajuta reciproc la integrare si testare, responsabilitatile principale sunt impartite astfel:
 
 ### Bogdan Alessio (`alessio.bogdan06@e-uvt.ro`) - Backend & Baza de Date
-- Configurarea bazei de date PostgreSQL si scrierea modelelor pentru tabele.
+- Configurarea bazei de date SQLite si scrierea modelelor pentru tabele.
 - Implementarea serverului Python, a autentificarii si a verificarilor de roluri.
 - Crearea rutelor API pentru evenimente, inscrieri, aprobarea lucrarilor si validarea agendei.
 - Implementarea functiei care genereaza certificatul PDF pe baza datelor din baza de date.

@@ -115,9 +115,7 @@ Constrângeri: `UNIQUE(user_id, event_id)` (`uq_user_event_feedback`) și `CHECK
 
 - **ORM:** SQLAlchemy 2 (stil declarativ, `DeclarativeBase`).
 - **Sesiune:** `SessionLocal` în `backend/app/database.py`; dependența `get_db` deschide și închide sesiunea pentru fiecare request.
-- **Configurare:** `DATABASE_URL` din `backend/app/config.py`:
-  - implicit: SQLite în fișierul `backend/app/data/unimeet.db`;
-  - opțional: PostgreSQL, prin `export DATABASE_URL="postgresql+psycopg://user:password@host:5432/unimeet"` și `pip install -r requirements-postgres.txt`.
+- **Configurare:** `DATABASE_URL` din `backend/app/config.py` indică fișierul SQLite `backend/app/data/unimeet.db` (valoarea implicită).
 - **Creare schemă:** `Base.metadata.create_all(bind=engine)` rulează în `lifespan` (`main.py`) la pornirea API-ului și în `seed.py`.
 - **Date de probă:** `python -m app.seed` creează utilizatorii, evenimentele, înscrierile și un feedback demo. Seed-ul este idempotent: dacă există deja utilizatori, nu modifică baza de date.
 - **Indexuri:** `users.email`, `events.organizer_id`, `events.event_date`.

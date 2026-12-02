@@ -22,5 +22,5 @@ Lista de cerințe pentru versiunea beta. Beta-ul acoperă fluxul de bază, iar r
 1. **Securitate de bază:** parolele sunt stocate ca hash PBKDF2, nu în clar; rutele de organizator verifică rolul și proprietarul evenimentului.
 2. **Validarea datelor:** câmpurile obligatorii sunt validate, iar înscrierile duble sunt respinse.
 3. **Interfață responsive:** paginile funcționează pe laptop și pe telefon.
-4. **Persistență simplă:** SQLite implicit, PostgreSQL opțional prin `DATABASE_URL`.
+4. **Persistență simplă:** SQLite într-un fișier local.
 5. **Tratarea erorilor:** răspunsuri clare `400/401/403/404/409/422`.

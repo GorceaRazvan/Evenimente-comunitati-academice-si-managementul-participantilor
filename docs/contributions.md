@@ -15,7 +15,7 @@ Proiectul este împărțit pe două componente, fiecare cu un responsabil. Fixul
 - modelul de date `users`, `events`, `registrations`, `feedbacks` și constrângerile;
 - autentificarea (PBKDF2 + token Bearer semnat HMAC-SHA256) și verificarea rolurilor;
 - endpoint-urile REST, validarea cu Pydantic și codurile de eroare `400/401/403/404/409/422`;
-- persistența prin SQLAlchemy (SQLite implicit, PostgreSQL opțional) și seed-ul;
+- persistența prin SQLAlchemy (SQLite) și seed-ul;
 - testele automate din `backend/tests/test_api.py`.
 
 **Gorcea Razvan-Alin (frontend):**

@@ -25,7 +25,7 @@ Platformă pentru evenimente academice și managementul participanților, realiz
 | :--- | :--- |
 | Frontend | React 18, TypeScript, Vite, React Router, CSS responsive |
 | Backend | Python, FastAPI, Pydantic, SQLAlchemy, Uvicorn |
-| Persistență | SQLite (fișier local) / PostgreSQL prin `DATABASE_URL` |
+| Persistență | SQLite (fișier local) prin SQLAlchemy |
 | Testare | pytest, FastAPI TestClient |
 
 ## Structura proiectului
