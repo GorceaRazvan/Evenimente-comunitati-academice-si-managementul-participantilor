@@ -51,14 +51,14 @@ Implementam functionalitatile in pasi mici. MVP-ul se considera gata cand utiliz
 
 Chiar daca ne vom ajuta reciproc la integrare si testare, responsabilitatile principale sunt impartite astfel:
 
-### Bogdan Alessio (`alessio.bogdan06@e-uvt.ro`) - Backend & Baza de Date
-- Configurarea bazei de date SQLite si scrierea modelelor pentru tabele.
-- Implementarea serverului Python, a autentificarii si a verificarilor de roluri.
-- Crearea rutelor API pentru evenimente, inscrieri, aprobarea lucrarilor si validarea agendei.
-- Implementarea functiei care genereaza certificatul PDF pe baza datelor din baza de date.
-
-### Gorcea Razvan-Alin (`razvan.gorcea06@e-uvt.ro`) - Frontend (UI/UX) & Integrare API
+### Bogdan Alessio (`alessio.bogdan06@e-uvt.ro`) - Frontend (UI/UX) & Integrare API
 - Realizarea wireframe-urilor si a designului paginilor in React.js.
 - Crearea formularelor (Login, Creare Eveniment, Inscriere / Call for Papers, Feedback) si validarea campurilor in interfata.
 - Dezvoltarea paginii de administrare pentru organizator si a tabelului interactiv pentru agenda evenimentului.
 - Legarea interfetei de backend prin request-uri HTTP si afisarea mesajelor de confirmare sau de eroare.
+
+### Gorcea Razvan-Alin (`razvan.gorcea06@e-uvt.ro`) - Backend & Baza de Date
+- Configurarea bazei de date SQLite si scrierea modelelor pentru tabele.
+- Implementarea serverului Python, a autentificarii si a verificarilor de roluri.
+- Crearea rutelor API pentru evenimente, inscrieri, aprobarea lucrarilor si validarea agendei.
+- Implementarea functiei care genereaza certificatul PDF pe baza datelor din baza de date.

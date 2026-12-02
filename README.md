@@ -196,7 +196,7 @@ Proiectul este împărțit pe două componente, fiecare cu un responsabil:
 
 | Student | Email | Componentă |
 | :--- | :--- | :--- |
-| **Gorcea Razvan-Alin** | `razvan.gorcea06@e-uvt.ro` | **Backend** — API FastAPI, model de date, autentificare, validare, teste |
 | **Bogdan Alessio** | `alessio.bogdan06@e-uvt.ro` | **Frontend** — React/TypeScript, UI/UX, integrare API |
+| **Gorcea Razvan-Alin** | `razvan.gorcea06@e-uvt.ro` | **Backend** — API FastAPI, model de date, autentificare, validare, teste |
 
 Frontend-ul consumă exclusiv API-ul REST expus de backend; nicio operație nu accesează direct baza de date.
