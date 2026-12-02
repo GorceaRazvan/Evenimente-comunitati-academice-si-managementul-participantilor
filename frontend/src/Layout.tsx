@@ -6,48 +6,36 @@ export function Layout() {
   const navigate = useNavigate();
 
   return (
-    <div className="app-shell">
-      <header className="site-header">
-        <NavLink to="/" className="brand">
-          Uni<span>Meet</span>
-        </NavLink>
-        <span className="beta-badge" title="Versiune beta - funcționalități în dezvoltare">
-          beta
-        </span>
-        <nav>
+    <div className="app">
+      <header className="topbar">
+        <NavLink to="/" className="brand">UniMeet</NavLink>
+        <nav className="nav">
           <NavLink to="/">Evenimente</NavLink>
           {user && <NavLink to="/my-activity">Activitatea mea</NavLink>}
-          {user?.role === 'organizer' && <NavLink to="/organizer">Panou organizator</NavLink>}
+          {user?.role === 'organizer' && <NavLink to="/organizer">Organizator</NavLink>}
         </nav>
-        <div className="header-actions">
+        <div className="topbar-right">
           {user ? (
             <>
-              <span className="user-chip">
-                {user.name} <small>({user.role === 'organizer' ? 'organizator' : 'utilizator'})</small>
-              </span>
+              <span className="user">{user.name}</span>
               <button
-                className="button button-ghost"
+                className="button ghost small"
                 onClick={() => {
                   logout();
                   navigate('/');
                 }}
               >
-                Deconectare
+                Ieșire
               </button>
             </>
           ) : (
-            <NavLink className="button" to="/login">
-              Autentificare
-            </NavLink>
+            <NavLink className="button small" to="/login">Autentificare</NavLink>
           )}
         </div>
       </header>
-      <main className="page">
+      <main className="main">
         <Outlet />
       </main>
-      <footer className="site-footer">
-        <span>UniMeet · Prototip beta · Tehnologii Web 2026</span>
-      </footer>
     </div>
   );
 }

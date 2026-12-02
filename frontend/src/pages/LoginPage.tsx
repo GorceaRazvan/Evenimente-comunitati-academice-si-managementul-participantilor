@@ -34,9 +34,8 @@ export function LoginPage() {
   }
 
   return (
-    <section className="auth-layout">
-      <div className="auth-panel">
-        <p className="eyebrow">Cont UniMeet</p>
+    <section className="auth">
+      <div className="card">
         <h1>{mode === 'login' ? 'Bine ai revenit' : 'Creează-ți contul'}</h1>
         <div className="tabs">
           <button
@@ -58,11 +57,11 @@ export function LoginPage() {
         <form className="form" onSubmit={handleSubmit}>
           {mode === 'register' && (
             <>
-              <label>
+              <label className="field">
                 Nume complet
                 <input value={name} onChange={(e) => setName(e.target.value)} required minLength={2} />
               </label>
-              <label>
+              <label className="field">
                 Rol
                 <select value={role} onChange={(e) => setRole(e.target.value as Role)}>
                   <option value="user">Participant / Speaker</option>
@@ -71,11 +70,11 @@ export function LoginPage() {
               </label>
             </>
           )}
-          <label>
+          <label className="field">
             Email
             <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
           </label>
-          <label>
+          <label className="field">
             Parolă
             <input
               type="password"
@@ -85,7 +84,7 @@ export function LoginPage() {
               minLength={mode === 'register' ? 8 : 1}
             />
           </label>
-          <button className="button button-wide" disabled={busy} type="submit">
+          <button className="button" disabled={busy} type="submit">
             {busy ? 'Se procesează...' : mode === 'login' ? 'Autentificare' : 'Creează cont'}
           </button>
         </form>

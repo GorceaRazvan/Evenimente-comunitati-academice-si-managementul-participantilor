@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
-import { Notice, StatusBadge } from '../components';
+import { Notice, PageHeading, StatusBadge } from '../components';
 import { errorMessage, formatDate } from '../format';
 import type { MyActivity } from '../types';
 
@@ -37,37 +37,37 @@ export function MyActivityPage() {
 
   return (
     <section>
-      <div className="page-heading">
-        <p className="eyebrow">Panou personal</p>
-        <h1>Activitatea mea</h1>
-      </div>
+      <PageHeading title="Activitatea mea" text="Înscrierile tale la evenimentele academice." />
       {error && <Notice kind="error">{error}</Notice>}
       {!activity ? (
         <p className="muted">Se încarcă datele...</p>
       ) : (
         <article className="card">
           <h2>Înscrieri</h2>
-          {activity.registrations.length === 0 && <p className="muted">Nu ai nicio înscriere.</p>}
-          {activity.registrations.map((item) => (
-            <div className="activity-row" key={item.id}>
-              <div>
-                <Link to={`/events/${item.event_id}`}><strong>{item.event_title}</strong></Link>
-                <p className="muted">{formatDate(item.event_date)} · {item.location}</p>
+          {activity.registrations.length === 0 ? (
+            <p className="muted">Nu ai nicio înscriere.</p>
+          ) : (
+            activity.registrations.map((item) => (
+              <div className="list-row" key={item.id}>
+                <div>
+                  <Link to={`/events/${item.event_id}`}><strong>{item.event_title}</strong></Link>
+                  <p className="muted small">{formatDate(item.event_date)} · {item.location}</p>
+                </div>
+                <div className="row">
+                  <StatusBadge status={item.status} />
+                  {item.status === 'confirmed' && (
+                    <button
+                      className="button ghost small"
+                      disabled={busyId === item.id}
+                      onClick={() => void cancel(item.event_id)}
+                    >
+                      Anulează
+                    </button>
+                  )}
+                </div>
               </div>
-              <div className="activity-actions">
-                <StatusBadge status={item.status} />
-                {item.status === 'confirmed' && (
-                  <button
-                    className="button button-ghost button-small"
-                    disabled={busyId === item.id}
-                    onClick={() => void cancel(item.event_id)}
-                  >
-                    Anulează
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
+            ))
+          )}
         </article>
       )}
     </section>

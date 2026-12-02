@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
-import { EventCard, Notice } from '../components';
+import { EventCard, Notice, PageHeading } from '../components';
 import { errorMessage } from '../format';
 import type { Event } from '../types';
 
@@ -14,15 +14,9 @@ export function EventsPage() {
   useEffect(() => {
     let active = true;
     api<Event[]>(`/events${upcomingOnly ? '?upcoming=true' : ''}`)
-      .then((data) => {
-        if (active) setEvents(data);
-      })
-      .catch((err) => {
-        if (active) setError(errorMessage(err));
-      })
-      .finally(() => {
-        if (active) setLoading(false);
-      });
+      .then((data) => active && setEvents(data))
+      .catch((err) => active && setError(errorMessage(err)))
+      .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
@@ -34,15 +28,10 @@ export function EventsPage() {
 
   return (
     <section>
-      <div className="hero">
-        <p className="eyebrow">Comunitatea academică din Timișoara</p>
-        <h1>Descoperă evenimentele care te privesc</h1>
-        <p>
-          Descoperă evenimentele academice din Timișoara, înscrie-te ca participant și lasă
-          feedback după fiecare activitate.
-        </p>
-      </div>
-
+      <PageHeading
+        title="Evenimente academice"
+        text="Descoperă evenimentele din Timișoara, înscrie-te și lasă feedback după participare."
+      />
       <div className="toolbar">
         <input
           type="search"
@@ -59,7 +48,6 @@ export function EventsPage() {
           Doar evenimente viitoare
         </label>
       </div>
-
       {error && <Notice kind="error">{error}</Notice>}
       {loading ? (
         <p className="muted">Se încarcă evenimentele...</p>
