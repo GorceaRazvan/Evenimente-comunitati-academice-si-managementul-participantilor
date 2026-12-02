@@ -1,52 +1,80 @@
-# Arhitectura Aplicatiei - UniMeet
+# Arhitectura aplicației · UniMeet beta
 
-Pentru proiectul **UniMeet** am mers pe o arhitectura clasica **Client-Server (3-Tier)**: un frontend separat (Single Page Application), un backend care expune un API REST si o baza de date relationala. Am ales varianta asta pentru ca ne permite sa lucram in paralel (unul pe interfata in React, celalalt pe server in Python) si sa comunicam prin JSON.
+Aplicația folosește o arhitectură **client-server** simplă, împărțită clar între frontend și backend. Frontend-ul React consumă API-ul REST FastAPI; accesul la baza de date se face exclusiv prin backend.
 
----
-
-## 1. Diagrama Generala a Arhitecturii
+## 1. Diagrama generală
 
 ```mermaid
 flowchart LR
-    subgraph Client ["Frontend (Browser)"]
-        ReactApp["Aplicatie React.js\n(Pagini, Formulare, Afisare Agenda)"]
+    subgraph Frontend["Frontend · React + Vite"]
+        UI["Pagini și formulare"]
+        APIClient["api.ts\n(fetch + Bearer token)"]
+        UI --> APIClient
     end
 
-    subgraph Server ["Backend (Python - FastAPI / Django)"]
-        API["Rute API REST\n(/auth, /events, /submissions, /agenda)"]
-        Logic["Logica de Business\n(Validare inscrieri, Verificare suprapuneri agenda)"]
-        PDF["Modul Generare PDF\n(ReportLab / FPDF)"]
-        
-        API --> Logic
-        API --> PDF
+    subgraph Backend["Backend · Python + FastAPI"]
+        Router["Rute REST /api/*"]
+        Auth["deps.py\n(Bearer, roluri, ownership)"]
+        Schemas["schemas.py\n(validare Pydantic)"]
+        Logic["main.py\n(reguli de business)"]
+        Security["security.py\n(PBKDF2 + HMAC)"]
+        Router --> Auth
+        Router --> Schemas
+        Router --> Logic
+        Logic --> Security
     end
 
-    subgraph Database ["Persistenta Datelor"]
-        PG[("Baza de date\nPostgreSQL")]
+    subgraph Persistence["Persistență"]
+        ORM["SQLAlchemy ORM"]
+        DB[("SQLite implicit\nPostgreSQL opțional")]
+        ORM --> DB
     end
 
-    ReactApp <-->|"Cereri HTTP (JSON)\nsi descarcare PDF"| API
-    Logic <-->|"Interogari SQL / ORM"| PG
+    APIClient -->|"HTTP JSON / Bearer"| Router
+    Logic --> ORM
 ```
 
----
+## 2. Responsabilități pe componente
 
-## 2. Componentele Principale si Rolul Lor
+### Frontend (`frontend/src/`)
 
-### 2.1. Frontend (Client)
-- Este dezvoltat in **React.js** (sau Vue.js, dar in principiu ramanem pe React).
-- Se ocupa strict de afisarea paginilor, preluarea datelor din formulare (login, inscriere eveniment, trimitere lucrare, construire agenda) si trimiterea lor catre server.
-- Nu face conexiune directa la baza de date; totul trece prin backend.
+| Fișier | Rol |
+| :--- | :--- |
+| `App.tsx`, `main.tsx` | Pornirea aplicației și rutele SPA |
+| `Layout.tsx` | Header responsive, badge `beta`, navigare după rol, footer |
+| `AuthContext.tsx` | Starea de autentificare, login/register/logout |
+| `ProtectedRoute.tsx` | Restrânge paginile care necesită login sau rol de organizator |
+| `api.ts` | Client HTTP centralizat, token din `localStorage`, mesaje de eroare |
+| `pages/EventsPage.tsx` | Lista evenimentelor, căutare și filtru pentru evenimente viitoare |
+| `pages/EventPage.tsx` | Detalii eveniment, înscriere și feedback |
+| `pages/LoginPage.tsx` | Autentificare și înregistrare cu selectare rol |
+| `pages/MyActivityPage.tsx` | Înscrierile utilizatorului |
+| `pages/OrganizerPage.tsx` | Creare/editare evenimente și vizualizarea feedback-ului |
 
-### 2.2. Backend (Server API)
-- Scris in **Python** (folosind **FastAPI** sau **Django**).
-- Se ocupa de:
-  - **Autentificare si verificare roluri:** Verifica cine este logat (folosind token JWT sau sesiune) si daca are voie sa faca o anumita actiune (de exemplu, doar organizatorul are voie sa aprobe lucrari sau sa modifice agenda).
-  - **Validarea regulilor aplicatiei:** Verifica daca mai sunt locuri la eveniment si daca nu exista suprapuneri de ore in aceeasi sala atunci cand se construieste agenda.
-  - **Generarea diplomelor PDF:** La final, cand un participant trimite formularul de feedback, backend-ul compune un fisier PDF simplu cu datele din baza de date si il returneaza catre browser pentru download.
+### Backend (`backend/app/`)
 
-### 2.3. Baza de Date (PostgreSQL)
-- Stocheaza toate datele structurate: conturile utilizatorilor, evenimentele, inscrierile, lucrarile trimise de speakeri, sloturile din agenda si raspunsurile de feedback.
-- Legatura dintre Python si PostgreSQL se va face printr-un ORM (SQLAlchemy daca mergem pe FastAPI, sau ORM-ul integrat daca mergem pe Django), ca sa lucram mai usor cu tabelele direct din cod.
+| Fișier | Rol |
+| :--- | :--- |
+| `main.py` | Aplicația FastAPI și endpoint-urile REST |
+| `deps.py` | Dependențe pentru utilizator obligatoriu/opțional și organizer |
+| `security.py` | Hash parole PBKDF2 și token Bearer semnat HMAC-SHA256 |
+| `schemas.py` | Modele Pydantic pentru request/response și validări |
+| `models.py` | Modele SQLAlchemy: `users`, `events`, `registrations`, `feedbacks` |
+| `database.py` | Engine, sesiune, `Base` și dependency-ul `get_db` |
+| `config.py` | `DATABASE_URL`, `SECRET_KEY`, TTL token, utilitar `utcnow` |
+| `seed.py` | Date de probă pentru demonstrație |
 
----
+## 3. Reguli de business
+
+- doar organizatorul care deține evenimentul îl poate edita și poate consulta feedback-ul;
+- un utilizator nu se poate înscrie de două ori la același eveniment;
+- înscrierea este respinsă dacă s-a atins capacitatea evenimentului;
+- feedback-ul poate fi lăsat o singură dată și numai de un participant înscris.
+
+## 4. Securitate și erori
+
+- Parolele sunt stocate cu PBKDF2 (200.000 de iterații și salt aleatoriu).
+- Tokenul Bearer conține `sub`, `role`, `exp` și este semnat HMAC-SHA256.
+- Verificarea rolurilor se face în backend, nu doar în interfață.
+- Coduri uzuale: `400` regulă încălcată, `401` token lipsă/invalid, `403` drepturi insuficiente, `404` resursă inexistentă, `409` duplicat/conflict, `422` validare Pydantic.
+- CORS este deschis pentru dezvoltare locală; în producție trebuie limitat la domeniul frontend-ului.

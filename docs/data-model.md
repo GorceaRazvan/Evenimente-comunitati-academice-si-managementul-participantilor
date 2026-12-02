@@ -1,33 +1,24 @@
-# Modelul Preliminar de Date si Endpoint-uri - UniMeet
+# Modelul de date și persistența · UniMeet beta
 
-Acest document descrie structura de baza a tabelelor pe care le vom folosi in **PostgreSQL**, precum si lista preliminara de rute (endpoint-uri) din backend. Pe masura ce scriem codul, este posibil sa mai adaugam cate o coloana ajutatoare daca vedem ca avem nevoie in interfata.
+Modelul de date corespunde codului din `backend/app/models.py`. Beta-ul folosește patru tabele: `users`, `events`, `registrations` și `feedbacks`. Toate sunt definite ca modele SQLAlchemy și create automat la pornirea aplicației.
 
----
-
-## 1. Diagrama Preliminara a Bazei de Date (Entitati si Relatii)
-
-Pentru MVP sunt necesare `users`, `events`, `registrations` si `submissions`. `agenda_slots` si `feedbacks` sunt incluse in diagrama doar ca posibile extensii ulterioare.
+## 1. Diagrama entităților și relațiilor
 
 ```mermaid
 erDiagram
-    USERS ||--o{ EVENTS : "creeaza (organizer_id)"
-    USERS ||--o{ REGISTRATIONS : "se inscrie"
-    USERS ||--o{ SUBMISSIONS : "trimite lucrare"
-    USERS ||--o{ FEEDBACKS : "completeaza"
-
-    EVENTS ||--o{ REGISTRATIONS : "are participanti"
-    EVENTS ||--o{ SUBMISSIONS : "primeste lucrari"
-    EVENTS ||--o{ AGENDA_SLOTS : "are program"
-    EVENTS ||--o{ FEEDBACKS : "primeste feedback"
-
-    SUBMISSIONS ||--o| AGENDA_SLOTS : "este programata in"
+    USERS ||--o{ EVENTS : "organizeaza"
+    USERS ||--o{ REGISTRATIONS : "face"
+    USERS ||--o{ FEEDBACKS : "scrie"
+    EVENTS ||--o{ REGISTRATIONS : "primeste"
+    EVENTS ||--o{ FEEDBACKS : "colecteaza"
 
     USERS {
         int id PK
         string name
-        string email
+        string email UK
         string password_hash
-        string role "user / organizer"
+        string role
+        datetime created_at
     }
 
     EVENTS {
@@ -36,70 +27,103 @@ erDiagram
         string title
         text description
         string location
-        date event_date
+        datetime event_date
+        int capacity
+        datetime created_at
     }
 
     REGISTRATIONS {
         int id PK
         int user_id FK
         int event_id FK
-        string status "confirmed / cancelled"
-    }
-
-    SUBMISSIONS {
-        int id PK
-        int event_id FK
-        int speaker_id FK
-        string title
-        text abstract
-        string presentation_link
-        string status "pending / approved / rejected"
-    }
-
-    AGENDA_SLOTS {
-        int id PK
-        int event_id FK
-        int submission_id FK
-        string room_name
-        time start_time
-        time end_time
+        string status
+        datetime created_at
     }
 
     FEEDBACKS {
         int id PK
         int event_id FK
         int user_id FK
-        int rating "1 - 5"
+        int rating
         text comment
+        datetime created_at
     }
 ```
 
----
+## 2. Descrierea tabelelor
 
-## 2. Explicatia Tabelelor si a Relatiilor
+### `users`
 
-1. **`users`:** Tabela cu toti utilizatorii. Campul `role` diferentiaza utilizatorii obisnuiti de organizatori; participarea ca participant sau speaker se alege pentru fiecare eveniment.
-2. **`events`:** Evenimentele create de organizatori (`organizer_id` este cheie straina catre `users.id`).
-3. **`registrations`:** Face legatura *Many-to-Many* intre utilizatori si evenimente pentru inscrierea ca participant. Emiterea certificatelor este o extensie optionala si nu necesita un camp dedicat in MVP.
-4. **`submissions`:** Tabela pentru *Call for Papers* (lucrarile propuse de speakeri). Fiecare propunere este legata de un eveniment (`event_id`) si de utilizatorul care a trimis-o (`speaker_id`). Are coloana `status` care incepe ca `pending` si poate fi schimbata de organizator in `approved` sau `rejected`.
-5. **`agenda_slots`:** Reprezinta randurile din agenda evenimentului. Fiecare slot se leaga de un eveniment si de o lucrare aprobata (`submission_id`), avand asociate o sala (`room_name`), ora de inceput si ora de sfarsit.
-6. **`feedbacks`:** Stocheaza nota (1-5) si comentariul lasat de un participant la finalul evenimentului.
+| Câmp | Tip | Constrângeri | Observații |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | PK, indexat | Cheie primară |
+| `name` | String(80) | obligatoriu | Numele afișat |
+| `email` | String(255) | unic, indexat, obligatoriu | Folosit la autentificare |
+| `password_hash` | String(255) | obligatoriu | Hash PBKDF2, niciodată parola în clar |
+| `role` | String(20) | obligatoriu, implicit `user` | `user` sau `organizer` |
+| `created_at` | DateTime | obligatoriu | Momentul înregistrării (UTC) |
 
-*(Nota: Ne-am gandit initial daca sa unim `registrations` cu `submissions` intr-o singura tabela, dar ni s-a parut mai curat sa le tinem separat, pentru ca un speaker are campuri in plus precum titlu, abstract si status de evaluare).*
+### `events`
 
----
+| Câmp | Tip | Constrângeri | Observații |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | PK, indexat | Cheie primară |
+| `organizer_id` | Integer | FK → `users.id`, indexat, obligatoriu | Proprietarul evenimentului |
+| `title` | String(150) | obligatoriu | Validat minim 3 caractere |
+| `description` | Text | obligatoriu | Validat minim 10 caractere |
+| `location` | String(150) | obligatoriu | Validat minim 3 caractere |
+| `event_date` | DateTime | indexat, obligatoriu | Data și ora evenimentului |
+| `capacity` | Integer | opțional | Dacă e `NULL`, nu există limită |
+| `created_at` | DateTime | obligatoriu | Momentul creării |
 
-## 3. Principalele Endpoint-uri API Propuse
+### `registrations`
 
-Comunicarea dintre React si Python se va baza pe urmatoarele rute REST principale:
+| Câmp | Tip | Constrângeri | Observații |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | PK, indexat | Cheie primară |
+| `user_id` | Integer | FK → `users.id`, obligatoriu | Participantul |
+| `event_id` | Integer | FK → `events.id`, obligatoriu | Evenimentul |
+| `status` | String(20) | obligatoriu, implicit `confirmed` | `confirmed` sau `cancelled` |
+| `created_at` | DateTime | obligatoriu | Momentul primei înscrieri |
 
-### Autentificare
-- `POST /api/auth/register` - Creare cont nou.
-- `POST /api/auth/login` - Autentificare (returneaza tokenul si rolul utilizatorului).
+Constrângere: `UNIQUE(user_id, event_id)` (`uq_user_event`) — un utilizator nu poate avea două rânduri pentru același eveniment.
 
-### Evenimente si Inscrieri
-- `GET /api/events` - Returneaza lista tuturor evenimentelor pentru pagina principala.
-- `GET /api/events/{id}` - Returneaza detaliile unui singur eveniment.
-- `POST /api/events` - (Doar Organizator) Creeaza un eveniment nou.
-- `POST /api/events/{id}/register` - Inscrie utilizatorul logat ca participant la eveniment.
-- `GET /api/my-activity
+### `feedbacks`
+
+| Câmp | Tip | Constrângeri | Observații |
+| :--- | :--- | :--- | :--- |
+| `id` | Integer | PK, indexat | Cheie primară |
+| `event_id` | Integer | FK → `events.id`, obligatoriu | Evenimentul evaluat |
+| `user_id` | Integer | FK → `users.id`, obligatoriu | Participantul care a scris |
+| `rating` | Integer | obligatoriu, `1 ≤ rating ≤ 5` | Nota acordată |
+| `comment` | Text | opțional, max. 500 caractere | Validat în Pydantic |
+| `created_at` | DateTime | obligatoriu | Momentul trimiterii |
+
+Constrângeri: `UNIQUE(user_id, event_id)` (`uq_user_event_feedback`) și `CHECK(rating BETWEEN 1 AND 5)` (`ck_feedback_rating`).
+
+## 3. Relații și reguli de business
+
+- Un `User` cu rol `organizer` poate avea mai multe `Event`-uri (`User.organized_events`).
+- Un `User` poate avea mai multe `Registration`-uri și `Feedback`-uri.
+- Un `Event` are un singur organizator, mai multe înscrieri și mai multe feedback-uri.
+- Înscrierea se face prin `POST /api/events/{id}/register`; dacă există deja o înscriere `cancelled`, aceasta este reactivată (`status = confirmed`), nu duplicată.
+- Anularea (`DELETE /api/events/{id}/register`) setează `status = cancelled` și păstrează rândul pentru istoric.
+- Capacitatea se calculează numărând **doar** înscrierile cu `status = confirmed`.
+- Feedback-ul poate fi creat doar de un participant cu înscriere `confirmed` și o singură dată per eveniment.
+
+## 4. Mecanismul de persistență
+
+- **ORM:** SQLAlchemy 2 (stil declarativ, `DeclarativeBase`).
+- **Sesiune:** `SessionLocal` în `backend/app/database.py`; dependența `get_db` deschide și închide sesiunea pentru fiecare request.
+- **Configurare:** `DATABASE_URL` din `backend/app/config.py`:
+  - implicit: SQLite în fișierul `backend/app/data/unimeet.db`;
+  - opțional: PostgreSQL, prin `export DATABASE_URL="postgresql+psycopg://user:password@host:5432/unimeet"` și `pip install -r requirements-postgres.txt`.
+- **Creare schemă:** `Base.metadata.create_all(bind=engine)` rulează în `lifespan` (`main.py`) la pornirea API-ului și în `seed.py`.
+- **Date de probă:** `python -m app.seed` creează utilizatorii, evenimentele, înscrierile și un feedback demo. Seed-ul este idempotent: dacă există deja utilizatori, nu modifică baza de date.
+- **Indexuri:** `users.email`, `events.organizer_id`, `events.event_date`.
+
+## 5. Limitări
+
+- Nu există încă un tool de migrări (ex. Alembic); schema este creată cu `create_all`, potrivită pentru un prototip beta.
+- Ștergerea unui utilizator sau eveniment nu este expusă prin API; legăturile rămân în baza de date.
+- Timpii sunt stocați în UTC fără fus orar (naive datetime).

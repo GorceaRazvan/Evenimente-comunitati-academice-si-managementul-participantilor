@@ -1,70 +1,202 @@
-# UniMeet - Platforma integrata pentru managementul evenimentelor academice
+# UniMeet · beta
 
-Proiect realizat pentru disciplina **Tehnologii Web (2026)** - Universitatea de Vest din Timisoara.  
-**Tema:** P6 - Evenimente, comunitati academice si managementul participantilor  
-**Repository:** [Link GitHub](https://github.com/GorceaRazvan/Evenimente-comunitati-academice-si-managementul-participantilor)
+Platformă pentru evenimente academice și managementul participanților, realizată ca **prototip beta** pentru disciplina **Tehnologii Web (2026)**, Universitatea de Vest din Timișoara.
 
----
+**Tema:** P6 - Evenimente, comunități academice și managementul participanților  
+**Versiune:** `0.1.0-beta`  
+**Repository:** [Evenimente-comunitati-academice-si-managementul-participantilor](https://github.com/GorceaRazvan/Evenimente-comunitati-academice-si-managementul-participantilor)
 
-## Structura Documentatiei
+> Acesta este un beta: fluxul de bază funcționează, iar funcționalitățile avansate sunt planificate.
 
-Toate detaliile preliminare ale proiectului sunt impartite in folderul `docs/`:
+## Ce include beta-ul
 
-- [Cerinte Functionale si Nefunctionale](./docs/requirements.md)
-- [Scenarii de Utilizare (Use Cases)](./docs/use-cases.md)
-- [Wireframe-uri si Flux de Navigare](./docs/wireframes/README.md)
-- [Arhitectura Aplicatiei](./docs/architecture.md)
-- [Modelul Preliminar de Date si Endpoint-uri](./docs/data-model.md)
-- [Planul de Implementare si Tehnologii](./docs/implementation-plan.md)
+- Autentificare și înregistrare cu roluri: `user` (participant) și `organizer`.
+- Parole stocate doar ca hash PBKDF2-HMAC-SHA256; token Bearer semnat HMAC-SHA256.
+- Listarea, căutarea și consultarea evenimentelor.
+- Crearea și editarea evenimentelor de către organizator.
+- Înscrierea și anularea înscrierii, cu verificarea capacității.
+- Pagina „Activitatea mea" cu înscrierile utilizatorului.
+- Feedback cu notă 1-5 și comentariu, vizibil organizatorului.
+- Persistență în SQLite prin SQLAlchemy.
 
----
+## Tehnologii
 
-## 1. Descrierea Proiectului si Problema Abordata
+| Strat | Tehnologie |
+| :--- | :--- |
+| Frontend | React 18, TypeScript, Vite, React Router, CSS responsive |
+| Backend | Python, FastAPI, Pydantic, SQLAlchemy, Uvicorn |
+| Persistență | SQLite (fișier local) / PostgreSQL prin `DATABASE_URL` |
+| Testare | pytest, FastAPI TestClient |
 
-**UniMeet** isi propune sa aduca tot acest flux intr-o singura aplicatie web simpla. Ideea de baza este sa acoperim traseul de la "Call for Papers" (trimiterea unei propuneri de prezentare) si inscrierea simpla ca participant, pana la afisarea agendei pe sali si generarea diplomei de participare la final.
+## Structura proiectului
 
----
+```text
+backend/   # API REST FastAPI, modele SQLAlchemy, teste
+frontend/  # aplicația React + TypeScript
+docs/      # cerințe, arhitectură, testare
+```
 
-## 2. Obiectivele Proiectului
+## Instalare și rulare
 
-Pentru MVP, ne propunem sa livram fluxul de baza:
+### 1. Backend
 
-1. **Evenimente:** Organizatorul poate crea evenimente, iar vizitatorii pot vedea lista si detaliile acestora.
-2. **Inscriere si propuneri:** Un utilizator autentificat se poate inscrie ca participant sau poate trimite o propunere de prezentare.
-3. **Evaluare si status:** Organizatorul poate aproba sau respinge propunerile, iar utilizatorul isi poate vedea statusul.
+```bash
+cd backend
+python3 -m venv .venv
+source .venv/bin/activate
+pip install -r requirements.txt
+python -m app.seed
+uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
+```
 
-Agenda publica, feedbackul si certificatele PDF sunt extensii ulterioare, nu conditii pentru finalizarea MVP-ului.
+API: <http://localhost:8000/docs> · Health-check: <http://localhost:8000/api/health>
 
----
+### 2. Frontend
 
-## 3. Utilizatori Vizati
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-- **Studenti (Licenta / Master / Doctorat):** Vor sa vada rapid ce evenimente au loc in facultate, sa se inscrie usor si sa primeasca adeverinta/diploma de participare.
-- **Cadre didactice si Speakeri:** Vor un loc clar unde sa trimita prezentarile, sa vada daca au fost acceptate si in ce sala/interval orar au fost repartizati.
-- **Organizatori (Profesori coordonatori, asociatii studentesti, secretariat):** Au nevoie de un panou de unde sa creeze evenimentul, sa accepte lucrarile si sa faca programul fara sa mai lucreze in mai multe fisiere separate.
+Aplicația: <http://localhost:5173>. Vite proxy-uiește `/api` către backend pe portul 8000.
 
----
+### 3. Windows (PowerShell sau CMD)
 
-## 4. Echipa si Responsabilitati
+Comenzile de mai sus sunt pentru Linux/macOS. Pe Windows, pașii echivalenți sunt următorii.
 
-| Student | Email | Responsabilitati in proiect |
+**Cerințe preliminare**
+
+- [Python 3.11+](https://www.python.org/downloads/windows/) instalat cu opțiunea **„Add python.exe to PATH"** bifată.
+- [Node.js 18+](https://nodejs.org/) (include `npm`).
+
+Verifică instalarea:
+
+```powershell
+py --version
+node --version
+npm --version
+```
+
+#### 3.1. Backend
+
+Deschide **PowerShell** în folderul proiectului și rulează:
+
+```powershell
+cd backend
+py -3 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m app.seed
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+În **CMD** (Command Prompt), aceiași pași sunt:
+
+```bat
+cd backend
+py -3 -m venv .venv
+.venv\Scripts\activate.bat
+python -m pip install --upgrade pip
+pip install -r requirements.txt
+python -m app.seed
+uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+```
+
+**Explicații:**
+
+- `py -3 -m venv .venv` creează mediul virtual în folderul `backend\.venv`.
+- `.venv\Scripts\activate.bat` activează mediul virtual în CMD; în PowerShell echivalentul este `.\.venv\Scripts\Activate.ps1`. După activare, promptul începe cu `(.venv)`.
+- `python -m pip install --upgrade pip` actualizează `pip`, iar `pip install -r requirements.txt` instalează dependențele din `backend\requirements.txt`.
+- `python -m app.seed` creează tabelele și conturile demo. Se rulează o singură dată sau după ștergerea bazei de date.
+- `uvicorn app.main:app --reload ...` pornește API-ul pe portul 8000; `--reload` repornește serverul automat la modificarea codului.
+
+> Dacă PowerShell blochează activarea cu eroarea *„running scripts is disabled"*, rulează o dată `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`. În CMD această setare nu este necesară.
+
+#### 3.2. Frontend
+
+Deschide un **al doilea** terminal PowerShell (backend-ul trebuie să rămână pornit) și rulează:
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+În **CMD**:
+
+```bat
+cd frontend
+npm install
+npm run dev
+```
+
+`npm install` descarcă dependențele în `frontend\node_modules`, iar `npm run dev` pornește serverul Vite pe portul 5173.
+
+Aplicația: <http://localhost:5173>. Vite proxy-uiește `/api` către backend pe portul 8000.
+
+#### 3.3. Variabile de mediu pe Windows
+
+Variabilele sunt opționale; valorile implicite funcționează fără configurare suplimentară.
+
+```powershell
+# PowerShell — valabile doar în sesiunea curentă
+$env:DATABASE_URL = "sqlite:///./app/data/unimeet.db"
+$env:SECRET_KEY = "o-cheie-lunga-si-aleatoare"
+$env:TOKEN_TTL_MINUTES = "480"
+uvicorn app.main:app --reload --port 8000
+```
+
+```bat
+:: CMD — valabile doar în sesiunea curentă
+set DATABASE_URL=sqlite:///./app/data/unimeet.db
+set SECRET_KEY=o-cheie-lunga-si-aleatoare
+set TOKEN_TTL_MINUTES=480
+uvicorn app.main:app --reload --port 8000
+```
+
+### 4. Conturi demo
+
+Create de `python -m app.seed`:
+
+| Email | Rol | Parolă |
 | :--- | :--- | :--- |
-| **Bogdan Alessio** | `alessio.bogdan06@e-uvt.ro` | **Backend & Baza de date:** Proiectarea tabelelor in PostgreSQL, implementarea serverului in Python, logica de autentificare, rutele API si partea de generare a diplomelor PDF. |
-| **Gorcea Razvan-Alin** | `razvan.gorcea06@e-uvt.ro` | **Frontend (UI/UX) & Integrare API:** Designul paginilor si al wireframe-urilor, dezvoltarea interfetei web, formularele de inscriere, afisarea agendei si legatura cu backend-ul prin request-uri HTTP. |
+| `organizer@unimeet.ro` | organizer | `Demo1234!` |
+| `student@unimeet.ro` | user | `Demo1234!` |
+| `speaker@unimeet.ro` | user | `Demo1234!` |
 
----
+Seed-ul nu modifică baza de date dacă există deja utilizatori. Pentru resetare șterge `backend/app/data/unimeet.db` și rulează din nou seed-ul.
 
-## 5. Functionalitati Propuse
+## Flux demonstrativ
 
-1. **Gestionarea evenimentelor, inscrierilor si propunerilor:** Organizatorul creeaza evenimente; utilizatorii se inscriu ca participanti sau trimit propuneri; organizatorul le evalueaza, iar utilizatorii isi vad statusul (`In asteptare` / `Aprobat` / `Respins`).
-2. **Agenda evenimentului:** Organizatorul asociaza prezentarile aprobate cu sali si intervale orare, iar agenda este afisata public.
-3. **Feedback si certificate PDF:** Chestionar dupa eveniment si certificat simplu generat pentru participant.
+1. Autentificare ca `organizer@unimeet.ro` → **Panou organizator** → creează un eveniment.
+2. Autentificare ca `student@unimeet.ro` → deschide evenimentul → **Înscrie-mă**.
+3. Participantul lasă **feedback** (notă + comentariu).
+4. Revenire ca organizator → **Panou organizator** → vezi feedback-ul și nota medie.
 
----
+## Verificare
 
-## 6. Tehnologii Alese
+```bash
+cd backend && python -m pytest -q
+cd ../frontend && npm run typecheck && npm run build
+```
 
-- **Frontend:** **React.js** (sau Vue.js, dar in principiu mergem pe React pentru ca avem mai multe exemple si componente gata de folosit pentru formulare si tabele).
-- **Backend:** **Python** cu **FastAPI** (luam in calcul si Django daca vedem ca avem nevoie de panoul de admin deja construit, dar momentan FastAPI ni se pare mai usor de legat cu React prin JSON).
-- **Baza de date:** **PostgreSQL** (baza de date relationala, potrivita pentru legaturile dintre utilizatori, evenimente si inscrieri).
-- **Alte librarii (de testat pe parcurs):** `ReportLab` sau `FPDF` in Python pentru generarea diplomelor PDF.
+## Documentație
+
+- [Cerințe funcționale și nefuncționale](./docs/requirements.md)
+- [Arhitectura aplicației și componente](./docs/architecture.md)
+- [Modelul de date și persistența](./docs/data-model.md)
+- [Testare, date de probă și rezultate](./docs/testing.md)
+- [Contribuții individuale și istoric Git](./docs/contributions.md)
+
+## Echipă
+
+Proiectul este împărțit pe două componente, fiecare cu un responsabil:
+
+| Student | Email | Componentă |
+| :--- | :--- | :--- |
+| **Gorcea Razvan-Alin** | `razvan.gorcea06@e-uvt.ro` | **Backend** — API FastAPI, model de date, autentificare, validare, teste |
+| **Bogdan Alessio** | `alessio.bogdan06@e-uvt.ro` | **Frontend** — React/TypeScript, UI/UX, integrare API |
+
+Frontend-ul consumă exclusiv API-ul REST expus de backend; nicio operație nu accesează direct baza de date.
